@@ -1,6 +1,60 @@
-# 卫星俯拍图像飞机检测与计数
+# YOLO11s 卫星影像飞机检测与计数
 
-基于 Airbus 真实卫星影像和自制 YOLO 标注，用 Python 完成飞机定位、计数、误差分析以及整图与切片检测对比。项目提供 7 个训练好的模型、9 组实验、114 条阈值测试记录与 12 张实验图表。无需重训即可运行。
+输入一张机场俯拍图或一个图片文件夹，输出带框图片、逐图计数和目标坐标。模型已训练好，安装依赖后可以离线识别。
+
+**[下载识别包 v1.0.0](https://github.com/SyMKG/YOLO-Based-Aircraft-Detection/releases/download/v1.0.0/aircraft-detection-v1.0.0.zip)** · [下载完整实验工程](https://github.com/SyMKG/YOLO-Based-Aircraft-Detection/archive/refs/tags/v1.0.0.zip) · [查看示例结果](final_results/comparison/T02.jpg)
+
+只想识别图片，请下载识别包并完整解压，按包内 `开始使用.txt` 操作。下方命令适用于两个版本。
+
+## 1. 准备环境
+
+安装 [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install) 后，Windows 打开 **Anaconda Prompt**。假设解压后的文件夹是 `D:\aircraft`，请把下面的路径换成实际包含 `detect.py` 的目录。macOS 或 Linux 在终端中使用 `cd` 进入该目录。
+
+~~~bat
+cd /d "D:\aircraft"
+dir detect.py
+~~~
+
+首次使用需要联网安装依赖。以下命令使用 Python 3.12，在 Windows 或 Linux 上安装 CPU 版 PyTorch，无需显卡。已有匹配环境可直接进入第 2 步。
+
+~~~bash
+conda create -n aircraft-yolo python=3.12 -y
+conda activate aircraft-yolo
+python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+~~~
+
+下次打开终端，只需进入相同目录并执行 `conda activate aircraft-yolo`。需要 NVIDIA GPU 时，请在新环境中按 [PyTorch 安装说明](https://pytorch.org/get-started/previous-versions/) 选择适配驱动的 2.4.1 版本替换上面的 CPU 安装命令，再安装其余依赖。
+
+## 2. 跑通示例
+
+~~~bash
+python detect.py --source raw_data/images/22457f2e-a740-4719-9512-056749695281.jpg --device cpu
+~~~
+
+本机 CPU 实测检出 **7 架**。打开终端最后一行显示的 `detections/日期_时间/` 目录，先看 `images/` 里的绿色检测框，再打开 `counts.csv` 核对数量。不同设备可能产生少量数值差异。
+
+## 3. 换成自己的图片
+
+把一张机场俯拍图放到程序旁边并命名为 `airport.jpg`，或创建 `my_images` 文件夹放入多张图片。下面两条命令任选一条。
+
+~~~bash
+python detect.py --source "airport.jpg"
+python detect.py --source "my_images"
+~~~
+
+也可以使用带引号的完整路径。批量处理只读取该目录第一层的 JPG、JPEG、PNG、BMP、TIF 和 TIFF。程序自动选择可用的 CUDA 显卡或 CPU，保留原图，每次新建结果目录。
+
+| 输出 | 用途 |
+|---|---|
+| `images/` | 查看飞机位置及置信度 |
+| `counts.csv` | 用 Excel 查看每张图的数量与推理时间 |
+| `boxes.csv` | 获取类别、置信度及原图像素坐标（左、上、右、下） |
+| `settings.json` | 核对本次权重、阈值与输入尺寸 |
+
+**漏检或误检怎么办？** 默认阈值为 0.45。漏检多可尝试在命令末尾加 `--conf 0.30`，误检多可试 `--conf 0.60`。请对照原图复核。模型只检测飞机，不区分机型，尚未验证无人机斜拍或地面侧拍场景。
+
+**运行失败？** 提示找不到图片时检查路径和扩展名。缺少模块时确认已激活环境，再执行 `python -m pip install -r requirements.txt`。显存不足时追加 `--device cpu`。请保留 `weights/05.pt` 的相对位置，只加载可信来源的权重。
 
 ![从左至右为原图、手动标注和 YOLO11s 检测结果](final_results/comparison/T08.jpg)
 
@@ -18,33 +72,10 @@
 
 下载或克隆到本地后，可以直接双击 [final_results/index.html](final_results/index.html) 离线查看全部图表和对照图。GitHub 文件预览会显示 HTML 源码。
 
-## 快速运行
+## 进阶 · 训练与复现（仅完整工程）
 
-建议使用 Python 3.12。原实验环境为 Windows、Python 3.12.4、PyTorch 2.4.1、CUDA 12.4、RTX 3060 Laptop 6 GB。已有兼容环境时可以跳过安装。
-
-~~~bash
-conda create -n aircraft-yolo python=3.12 -y
-conda activate aircraft-yolo
-python -m pip install -r requirements.txt
-python detect.py --source raw_data/extras
-~~~
-
-使用 NVIDIA GPU 时，先按 [PyTorch 安装说明](https://pytorch.org/get-started/previous-versions/) 安装与本机驱动兼容的 torch 和 torchvision。原实验可在安装 requirements 前执行以下命令。
-
-~~~bash
-python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu124
-~~~
-
-模型默认使用 [weights/05.pt](weights/05.pt)，无 CUDA 时回退到 CPU。安装依赖后推理不需要联网。只加载来自可信来源的 PyTorch 权重。
-
-~~~bash
-python detect.py --source raw_data/images/980b5831-43b7-4adb-9e4b-67d6cff3ef68.jpg
-python detect.py --source raw_data/extras --device cpu
-python detect.py --source raw_data/extras --weights weights/06.pt --imgsz 1024 --conf 0.50
-python detect.py --help
-~~~
-
-结果写入 detections/时间戳/。images/ 为带置信度的检测图，counts.csv 为逐图计数和推理耗时，boxes.csv 为原图像素坐标，settings.json 保存本次参数。可用 --output 指定新目录。程序拒绝覆盖已有目录。
+<details>
+<summary>展开实验步骤、目录导航与图表</summary>
 
 ## 复现固定模型的测试成绩
 
@@ -97,3 +128,5 @@ python train.py --all
 ![实验图表总览](final_results/overview.jpg)
 
 本项目按图片划分，部分机场可能在多个日期重复出现。测试集仅含 10 张图，结果不能直接代表对陌生机场的泛化性能。发布或复用前请阅读 [许可与来源说明](NOTICE.md)。
+
+</details>
