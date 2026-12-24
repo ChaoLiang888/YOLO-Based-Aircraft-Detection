@@ -2,7 +2,7 @@
 
 输入一张机场俯拍图或一个图片文件夹，输出带框图片、逐图计数和目标坐标。模型已训练好，安装依赖后可以离线识别。
 
-**[下载识别包 v1.0.0](https://github.com/SyMKG/YOLO-Based-Aircraft-Detection/releases/download/v1.0.0/aircraft-detection-v1.0.0.zip)** · [下载完整实验工程](https://github.com/SyMKG/YOLO-Based-Aircraft-Detection/archive/refs/tags/v1.0.0.zip) · [查看示例结果](final_results/comparison/T02.jpg)
+**[下载识别包 v1.0.0](https://github.com/ChaoLiang888/YOLO-Based-Aircraft-Detection/releases/download/v1.0.0/aircraft-detection-v1.0.0.zip)** · [下载完整实验工程](https://github.com/ChaoLiang888/YOLO-Based-Aircraft-Detection/archive/refs/tags/v1.0.0.zip) · [查看示例结果](final_results/comparison/T02.jpg)
 
 只想识别图片，请下载识别包并完整解压，按包内 `开始使用.txt` 操作。下方命令适用于两个版本。
 
