@@ -81,19 +81,5 @@ python train.py --all
 
 训练输出位于 experiments/runs/，动态对比表为 experiments/index.html。仓库内的 weights/ 和 benchmarks/ 保留已完成的实验。新训练结果不会自动替换默认模型。完整流程与阈值选择见 [实验指南](docs/EXPERIMENTS.md)。
 
-## 目录导航
 
-| 路径 | 内容 |
-|---|---|
-| [detect.py](detect.py) · [verify_final.py](verify_final.py) | 独立推理、逐框匹配与误差复核 |
-| [raw_data](raw_data) · [manual_labels](manual_labels) | 原始影像、来源声明、官方记录和修订后的人工标注 |
-| [annotation_audit](annotation_audit) | 修订前标注、复核页面、局部对照与修订记录 |
-| [weights](weights) · [benchmarks](benchmarks) | 7 个最佳权重、训练曲线原始值和评估记录 |
-| [experiments](experiments) | 训练、切片、阈值扫描、对比与标注检查代码 |
-| [final_results](final_results) | 最终模型的原始预测、指标、图片与图表 |
-| [make_figures.py](make_figures.py) · [results_index.py](results_index.py) | 生成 PNG、SVG 和离线索引 |
-| [tests](tests) | 数据、权重与结果一致性测试 |
-
-![实验图表总览](final_results/overview.jpg)
-
-本项目按图片划分，部分机场可能在多个日期重复出现。测试集仅含 10 张图，结果不能直接代表对陌生机场的泛化性能。发布或复用前请阅读 [许可与来源说明](NOTICE.md)。
+本项目部分机场可能在多个日期重复出现，结果不能直接代表对陌生机场的泛化性能。发布或复用前请阅读 [许可与来源说明](NOTICE.md)。
