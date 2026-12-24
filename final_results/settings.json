@@ -1,0 +1,13 @@
+{
+  "source": "dataset_v2/images/test",
+  "weights": "weights/05.pt",
+  "output": "final_results",
+  "imgsz": 1280,
+  "conf": 0.45,
+  "device": "0",
+  "candidates": true,
+  "names": {
+    "0": "airplane"
+  },
+  "nms_iou": 0.55
+}
